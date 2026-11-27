@@ -255,12 +255,12 @@
   <section class="view active" id="view-map">
     <div class="banner">
       <span class="chip-top">👑 지원님 비서실 본부</span>
-      <h2>지원님, 비서 4명이<br>대기 중이에요</h2>
-      <p>방을 눌러 들어가 보세요. 분야별로 일하고 있어요.</p>
+      <h2>원격 실행은 뽀글이,<br>리서치는 3명이 나눠 맡아요</h2>
+      <p>방을 눌러 들어가 보세요. 역할별로 자리가 나뉘어 있어요.</p>
       <div class="chips">
-        <span class="chip">🎨 3D 클레이</span>
+        <span class="chip">🐾 원격 실행 1명</span>
+        <span class="chip">🔎 리서치 3명</span>
         <span class="chip">🏢 3개 방 가동</span>
-        <span class="chip"><span class="dot"></span> ON 4명</span>
       </div>
     </div>
 
@@ -272,7 +272,7 @@
     </div>
     <p class="map-hint">방을 누르면 회의실 탭의 해당 방으로 이동해요</p>
 
-    <div class="sec-title">🫶 오늘 근무 중 <span class="cnt">4명</span></div>
+    <div class="sec-title">🫶 비서진 <span class="cnt">4명</span></div>
     <div class="crew" id="crewRow"></div>
 
     <p class="foot">이 대시보드는 브라우저에서 바로 열리는 웹 페이지예요.<br>회의실 대화·메모는 이 브라우저에만 저장되고(localStorage) 밖으로 나가지 않아요.</p>
@@ -319,8 +319,8 @@
   <section class="view" id="view-team">
     <div class="banner" style="padding:14px 15px">
       <span class="chip-top">📊 비서현황</span>
-      <h2 style="font-size:16.5px;margin:8px 0 4px">누가 어디서 일하고 있나요?</h2>
-      <p>상태 버튼을 누르면 근무지를 바꿀 수 있어요.</p>
+      <h2 style="font-size:16.5px;margin:8px 0 4px">누가 무슨 일을 맡고 있나요?</h2>
+      <p>역할별로 자리가 나뉘어 있어요. 상태 버튼을 누르면 근무지를 바꿀 수 있어요.</p>
     </div>
     <div id="teamList" style="margin-top:12px"></div>
     <p class="tip">상태는 이 브라우저에 저장돼요.</p>
@@ -351,25 +351,37 @@
 
   /* ---------------- data ---------------- */
   var A = {
-    bboguli:{ name:"뽀글이", emoji:"🐾", bg:"#EAF2FF", fg:"#3F7FD8", role:"총괄 수석비서", scope:"일정 · 메일 · 요청 총괄", home:"command",
-      tail:"확인되는 대로 정리해서 바로 보고드릴게요." },
-    ttokttok:{ name:"똑똑이", emoji:"📈", bg:"#EAF4E8", fg:"#4C8C4A", role:"금융·투자 비서", scope:"투자 · 가계 · 세금", home:"command",
-      tail:"지표 먼저 확인하고 분할 매수 기준에 맞춰 볼게요." },
-    altturi:{ name:"알뜰이", emoji:"🧾", bg:"#FFF2DF", fg:"#C07A28", role:"쇼핑·혜택 비서", scope:"쇼핑 · 혜택 · 중고거래", home:"lounge",
-      tail:"혜택 조건이랑 마감부터 확인할게요." },
-    yeohaengi:{ name:"여행이", emoji:"✈️", bg:"#E9F4F8", fg:"#3E8EA8", role:"여행·라이프 비서", scope:"여행 · 일상 · 블로그", home:"lounge",
-      tail:"예약 내역이랑 남은 준비 같이 챙길게요." }
+    bboguli:{ name:"뽀글이", men:"뽀글이", emoji:"🐾", bg:"#EAF2FF", fg:"#3F7FD8",
+      role:"총괄 · 원격 실행 담당", scope:"계정 작업 · 메일·일정·예약·결제 · 파일 생성", home:"command",
+      duty:"원격으로 손이 필요한 일을 총괄해요. 계정 작업, 메일·일정·예약·결제, 파일 생성까지 직접 처리하고 결과를 보고합니다.",
+      ack:"네, 지원님! 원격으로 처리할 일은 제가 맡아서 진행하겠습니다.",
+      tail:"계정·메일·예약 쪽은 제가 직접 처리해서 바로 보고드릴게요." },
+    mongi:{ name:"몽이", men:"몽이", emoji:"🔎", bg:"#EAF4E8", fg:"#4C8C4A",
+      role:"리서치 1 담당", scope:"웹 검색 · 가격 비교 · 정보 수집·요약", home:"command",
+      duty:"리서치 1을 맡아요. 웹 검색, 가격 비교, 정보 수집과 요약처럼 계정 없이 되는 조사를 한도 아껴서 돌립니다.",
+      ack:"네, 지원님! 조사는 제가 맡아서 돌리겠습니다.",
+      tail:"검색·비교해서 핵심만 짧게 정리해 드릴게요. 한도 아껴서요." },
+    partnerS:{ name:"파트너 S", men:"파트너S", emoji:"🤝", bg:"#FFF2DF", fg:"#C07A28",
+      role:"리서치 2 담당", scope:"보조 리서치 · 체험단·할인·트렌드 조사", home:"lounge",
+      duty:"리서치 2를 맡아요. 체험단·할인·트렌드 조사를 보조로 나눠 맡고, 지금은 연결 대기 상태예요.",
+      ack:"네, 지원님! 다만 지금은 연결 대기 중이라 바로 시작하기는 어려워요.",
+      tail:"연결되면 체험단·할인·트렌드 조사부터 맡아서 돌릴게요." },
+    familyF:{ name:"패밀리 F", men:"패밀리F", emoji:"🧩", bg:"#F3EEF7", fg:"#7B5EA7",
+      role:"예비 리서치", scope:"추가 리서치 · 백업 대기", home:"lounge",
+      duty:"예비 리서치예요. 라운지에서 백업 대기하다가 조사가 몰리면 추가 리서치로 들어갑니다.",
+      ack:"네, 지원님! 지금은 라운지에서 백업 대기 중이에요.",
+      tail:"조사가 밀리면 제가 백업으로 바로 들어갈게요." }
   };
-  var ORDER = ["bboguli","ttokttok","altturi","yeohaengi"];
+  var ORDER = ["bboguli","mongi","partnerS","familyF"];
   var ROOMS = {
-    meeting:{ label:"대회의실", icon:"🏛️", members:["bboguli","ttokttok","altturi","yeohaengi"] },
-    command:{ label:"지휘실", icon:"🎯", members:["bboguli","ttokttok"] },
-    lounge:{ label:"라운지", icon:"☕", members:["altturi","yeohaengi"] }
+    meeting:{ label:"대회의실", icon:"🏛️", word:"참석", members:["bboguli","mongi","partnerS","familyF"] },
+    command:{ label:"지휘실", icon:"🎯", word:"근무", members:["bboguli","mongi"] },
+    lounge:{ label:"라운지", icon:"☕", word:"대기", members:["partnerS","familyF"] }
   };
   var ROOM_ORDER = ["meeting","command","lounge"];
 
   /* ---------------- storage ---------------- */
-  var K_CHAT="officeDash.chat.v1", K_TEAM="officeDash.team.v1", K_MEMO="officeDash.memo.v1";
+  var K_CHAT="officeDash.chat.v2", K_TEAM="officeDash.team.v2", K_MEMO="officeDash.memo.v1";
   function load(k, fb){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):fb; }catch(e){ return fb; } }
   function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -378,19 +390,19 @@
   var SEED = {
     meeting:[
       {who:"me", text:"오늘 상황 정리해서 보고해줘.", ts: 1764203700000},
-      {who:"bboguli", text:"네, 지원님! 오늘 오전 브리핑 정리했습니다.\n· 쿠팡 체험단 리뷰 5건 등록 완료\n· 공공기관 설문 10건 응모 완료\n· 카드 해외결제 이의제기 건은 카드사 회신 대기 중입니다.", ts:1764203880000},
-      {who:"ttokttok", text:"일봉 지표상 저평가 구간이에요. 신고가가 아니라 분할 매수 자리지만, 대출을 더 당기지는 않는 걸 권합니다. 월 적립 한도 안에서만요.", ts:1764204120000},
-      {who:"altturi", text:"중고거래 매물, 오늘 10시 확인 결과 조건에 맞는 새 매물은 없었어요. 패션 앱 출석 이벤트는 참여 완료했습니다.", ts:1764204360000},
-      {who:"yeohaengi", text:"환율 다음 확인은 내일 오전이에요. 목표 환율 아래로 내려오면 바로 알려드릴게요. 국제운전면허증 알림도 걸어뒀습니다.", ts:1764204600000}
+      {who:"bboguli", text:"네, 지원님! 원격 실행 쪽은 제가 정리했습니다.\n· 메일 확인·회신 초안 2건\n· 이번 주 일정 등록 3건\n· 예약 변경 요청 1건 접수·진행 중", ts:1764203880000},
+      {who:"mongi", text:"리서치 1은 마쳤어요. 비교가 필요한 건 표로 짧게 정리해 올려뒀고, 조사는 한도 아껴서 돌렸습니다.", ts:1764204120000},
+      {who:"partnerS", text:"저는 아직 연결 대기 상태예요. 연결되면 체험단·할인·트렌드 조사부터 나눠 맡을게요.", ts:1764204360000},
+      {who:"familyF", text:"라운지에서 백업 대기 중이에요. 조사가 몰리면 추가 리서치로 바로 들어갈 준비됐습니다.", ts:1764204600000}
     ],
     command:[
-      {who:"me", text:"카드 해외결제 이의제기 그거 지금 어디까지 됐어?", ts:1764210600000},
-      {who:"bboguli", text:"카드사 결제팀 검토 중입니다. 가맹점에는 미매입 취소 또는 환불 증빙을 요구하는 회신을 보내뒀고, 이의제기 기한 전까지 증빙을 모읍니다.", ts:1764210720000},
-      {who:"ttokttok", text:"가맹점에서 차지백으로 진행해도 된다는 답이 왔어요. 매입 확정 증빙과 리마인더 메일을 같이 첨부하면 승산이 높습니다.", ts:1764210900000}
+      {who:"me", text:"이번 주 원격으로 처리할 것부터 정리해줘.", ts:1764210600000},
+      {who:"bboguli", text:"네. 메일 회신·일정 등록·예약 변경은 제가 순서대로 처리하고, 비교가 필요한 건 몽이에게 넘기겠습니다.", ts:1764210720000},
+      {who:"mongi", text:"비교 조사는 제가 맡을게요. 결과는 표로 정리해서 원격 실행에 바로 쓸 수 있게 드리겠습니다.", ts:1764210900000}
     ],
     lounge:[
-      {who:"yeohaengi", text:"숙소·렌터카·열차 예약은 다 잡혔어요. 남은 건 현지 통화 환전이랑 국제운전면허증이에요.", ts:1764216000000},
-      {who:"altturi", text:"블로그 초안 2편은 비공개 임시저장 상태예요. 발행은 지원님이 확인하신 뒤에 할게요. 네이버 리뷰 2건은 사진 주시면 바로 올립니다.", ts:1764216180000}
+      {who:"partnerS", text:"연결 대기 중이에요. 연결되면 체험단·할인·트렌드 조사부터 시작하겠습니다.", ts:1764216000000},
+      {who:"familyF", text:"백업 대기 중이에요. 리서치가 밀리거나 급한 조사가 생기면 여기서 바로 가동할게요.", ts:1764216180000}
     ]
   };
 
@@ -414,7 +426,7 @@
     }
     var a=A[m.who]; if(!a) return "";
     return '<div class="msg bot"><div class="av" style="background:'+a.bg+';color:'+a.fg+'">'+a.emoji+'</div>'+
-      '<div class="col"><div class="who">'+esc(a.name)+' 비서 <span class="time">'+fmtTime(m.ts)+'</span></div>'+
+      '<div class="col"><div class="who">'+esc(a.name)+' <span class="time">'+fmtTime(m.ts)+'</span></div>'+
       '<div class="bubble">'+esc(m.text)+'</div></div></div>';
   }
   function renderChat(){
@@ -437,10 +449,10 @@
   function renderRoomMeta(){
     var R=ROOMS[state.room];
     document.getElementById("roomMeta").innerHTML =
-      '<span class="dot"></span> '+R.icon+' '+R.label+' · ON '+R.members.length+'명';
+      '<span class="dot"></span> '+R.icon+' '+R.label+' · '+R.word+' '+R.members.length+'명';
     var mr = document.getElementById("mentionRow");
     mr.innerHTML = '<button class="men" data-men="@all">@all</button>' +
-      ORDER.map(function(id){ return '<button class="men" data-men="@'+A[id].name+'">@'+A[id].name+'</button>'; }).join("");
+      ORDER.map(function(id){ return '<button class="men" data-men="@'+A[id].men+'">@'+A[id].men+'</button>'; }).join("");
   }
   function openRoom(room){
     state.room = room;
@@ -461,7 +473,7 @@
     var d=document.createElement("div");
     d.className="msg bot typing"; d.dataset.tid=id;
     d.innerHTML='<div class="av" style="background:'+a.bg+';color:'+a.fg+'">'+a.emoji+'</div>'+
-      '<div class="col"><div class="who">'+esc(a.name)+' 비서</div><div class="bubble"><i></i><i></i><i></i></div></div>';
+      '<div class="col"><div class="who">'+esc(a.name)+'</div><div class="bubble"><i></i><i></i><i></i></div></div>';
     chatList.appendChild(d);
     chatList.scrollTop = chatList.scrollHeight;
     return d;
@@ -478,7 +490,10 @@
     var targets;
     if(/@all/i.test(text)) targets = ROOMS[state.room].members.slice();
     else {
-      targets = ORDER.filter(function(id){ return text.indexOf("@"+A[id].name) !== -1; });
+      targets = ORDER.filter(function(id){
+        var a=A[id];
+        return text.indexOf("@"+a.men) !== -1 || text.indexOf("@"+a.name) !== -1;
+      });
       if(!targets.length) targets = ROOMS[state.room].members.slice();
     }
     targets.forEach(function(id, i){
@@ -486,7 +501,7 @@
         var t = addTyping(id);
         setTimeout(function(){
           t.remove();
-          var reply = "네, 지원님! 알겠습니다. 바로 확인하고 진행하겠습니다!\n" + A[id].tail;
+          var reply = A[id].ack + "\n" + A[id].tail;
           chatList.insertAdjacentHTML("beforeend", bubbleHTML({who:id, text:reply, ts:Date.now()}));
           pushMsg(id, reply);
           chatList.scrollTop = chatList.scrollHeight;
@@ -536,59 +551,59 @@
   var TASKS = [
     {cat:"money", ico:"💳", bg:"#FDEEE4", title:"카드 해외결제 이의제기 추적", st:"run", stTxt:"진행중",
       meta:"카드사 케이스 등록 · 가맹점 회신 대기",
-      next:"다음: 증빙 정리 → 기한 전 이의제기", who:"똑똑이"},
+      next:"다음: 증빙 정리 → 기한 전 이의제기", who:"뽀글이"},
     {cat:"money", ico:"📈", bg:"#EAF4E8", title:"월급날 ETF 적립 알림", st:"run", stTxt:"진행중",
       meta:"월급날 시그널 · 분할 매수 3회 · 한도 내 적립",
-      next:"다음: 월급날 09:00 적립 알림", who:"똑똑이"},
+      next:"다음: 월급날 09:00 적립 알림", who:"뽀글이"},
     {cat:"money", ico:"🏦", bg:"#EDF0FA", title:"대출 상환 계획 점검", st:"wait", stTxt:"대기",
       meta:"월 상환 가능액 안에서 자동 점검 · 상환 일정표 갱신",
-      next:"다음: 다음 달 상환일 알림", who:"똑똑이"},
+      next:"다음: 다음 달 상환일 알림", who:"뽀글이"},
     {cat:"money", ico:"📉", bg:"#F3EEF7", title:"관심 종목 도달 알림", st:"wait", stTxt:"대기",
       meta:"목표가 도달 시 1회 알림 · 지금은 미도달",
-      next:"다음: 조건 도달하면 바로 알림", who:"똑똑이"},
+      next:"다음: 조건 도달하면 바로 알림", who:"뽀글이"},
 
     {cat:"benefit", ico:"✍️", bg:"#FFF2DF", title:"쿠팡 체험단·리뷰 정리", st:"run", stTxt:"진행중",
       meta:"미작성 리뷰 목록 점검 · 4시간마다 5건",
-      next:"다음: 새 체험단 발표 확인", who:"알뜰이"},
+      next:"다음: 새 체험단 발표 확인", who:"뽀글이"},
     {cat:"benefit", ico:"🎁", bg:"#FDEEE4", title:"공공기관 기프티콘 설문", st:"run", stTxt:"진행중",
       meta:"오늘 10건 응모 완료 · 마감 임박 건 우선",
-      next:"다음: 매일 11:30 자동 응모", who:"알뜰이"},
+      next:"다음: 매일 11:30 자동 응모", who:"뽀글이"},
     {cat:"benefit", ico:"👗", bg:"#F3EEF7", title:"패션 앱 출석·체험단", st:"run", stTxt:"진행중",
-      meta:"매일 11:05 · 사이즈 S · 5만 원 이하 슬림핏",
-      next:"다음: 새 체험단 후보 링크 정리해서 전달", who:"알뜰이"},
+      meta:"매일 11:05 · 사이즈 S · 예산 이하 슬림핏",
+      next:"다음: 새 체험단 후보 링크 정리해서 전달", who:"뽀글이"},
     {cat:"benefit", ico:"💳", bg:"#EAF4E8", title:"카드사·은행 무TM 이벤트", st:"wait", stTxt:"대기",
       meta:"6곳 · 로그인 미연결로 응모 0건",
-      next:"다음: 원하는 곳부터 로그인 연결하면 자동 응모", who:"알뜰이"},
+      next:"다음: 원하는 곳부터 로그인 연결하면 자동 응모", who:"뽀글이"},
     {cat:"benefit", ico:"📱", bg:"#EDF0FA", title:"페이·앱 출석 체크 5종", st:"run", stTxt:"진행중",
       meta:"페이·증권·거래소 앱 5종 출첵",
-      next:"다음: 매일 아침 자동 적립", who:"알뜰이"},
+      next:"다음: 매일 아침 자동 적립", who:"뽀글이"},
 
     {cat:"shop", ico:"🥕", bg:"#FDEEE4", title:"중고거래 매물 모니터링", st:"wait", stTxt:"대기",
       meta:"노트북 매물 · 예산 이하 · S~A급 · 풀박스 우선",
-      next:"다음: 매일 10:00 매물 확인", who:"알뜰이"},
+      next:"다음: 매일 10:00 매물 확인", who:"몽이"},
     {cat:"shop", ico:"🔌", bg:"#EAF4E8", title:"가격 하락 알림 6종", st:"run", stTxt:"진행중",
       meta:"욕실온풍기 · 충전기 · 샴푸 · 치약 · 전기매트",
-      next:"다음: 가격이 내려오면 바로 알림", who:"알뜰이"},
+      next:"다음: 가격이 내려오면 바로 알림", who:"몽이"},
 
-    {cat:"trip", ico:"✈️", bg:"#E9F4F8", title:"2027 유럽 가족여행 준비", st:"done", stTxt:"예약 확정",
+    {cat:"trip", ico:"✈️", bg:"#E9F4F8", title:"2027 유럽 여행 준비", st:"done", stTxt:"예약 확정",
       meta:"숙소 2룸 · 렌터카 · 직통 열차까지 예약 완료",
-      next:"남은 것: 현지 통화 환전 · 국제운전면허증 · e-티켓 수령", who:"여행이"},
+      next:"남은 것: 현지 통화 환전 · 국제운전면허증 · e-티켓 수령", who:"뽀글이"},
     {cat:"trip", ico:"🇨🇭", bg:"#FFF2DF", title:"현지 통화 추가 환전", st: "wait", stTxt:"대기",
       meta:"간편환전 지갑 잔액 확인 · 목표 금액까지 분할 환전",
-      next:"다음: 내일 오전 환율 확인 · 목표 이하면 바로 알림", who:"여행이"},
+      next:"다음: 환율은 몽이가 확인 · 목표 이하면 뽀글이가 환전", who:"뽀글이"},
     {cat:"trip", ico:"🛂", bg:"#EDF0FA", title:"국제운전면허증 발급", st:"wait", stTxt:"대기",
       meta:"렌터카 픽업 전 필수",
-      next:"다음: 발급 알림 예약됨", who:"여행이"},
+      next:"다음: 발급 알림 예약됨", who:"뽀글이"},
 
     {cat:"record", ico:"📝", bg:"#F3EEF7", title:"블로그 초안 2편", st:"wait", stTxt:"대기",
       meta:"생활 정보 정리 2편 · 비공개 임시저장",
-      next:"다음: 지원님이 확인하면 발행", who:"여행이"},
+      next:"다음: 지원님이 확인하면 발행", who:"뽀글이"},
     {cat:"record", ico:"📸", bg:"#FDEEE4", title:"리뷰 2건 등록", st:"wait", stTxt:"대기",
       meta:"포토리뷰 2건 · 마감 임박 순",
-      next:"다음: 사진 주시면 바로 등록 (사진 없이 쓰지 않아요)", who:"알뜰이"},
-    {cat:"record", ico:"💍", bg:"#EAF4E8", title:"웨딩 커뮤니티 활동", st:"wait", stTxt:"대기",
+      next:"다음: 사진 주시면 바로 등록 (사진 없이 쓰지 않아요)", who:"뽀글이"},
+    {cat:"record", ico:"💬", bg:"#EAF4E8", title:"커뮤니티 포인트 활동", st:"wait", stTxt:"대기",
       meta:"보유 포인트 확인 · 이번 달은 건너뜀",
-      next:"다음: 다음 달부터 댓글 5개 → 포인트 신청", who:"여행이"}
+      next:"다음: 다음 달부터 댓글 5개 → 포인트 신청", who:"뽀글이"}
   ];
   var curCat="all";
   function renderTasks(){
@@ -611,14 +626,15 @@
   var STATUSES = [
     {key:"command", label:"지휘실 근무중", dot:"var(--green)"},
     {key:"work",    label:"작업실",        dot:"#E0A23C"},
-    {key:"lounge",  label:"라운지 휴식중", dot:"#B9A493"}
+    {key:"lounge",  label:"라운지 대기",   dot:"#B9A493"},
+    {key:"pending", label:"연결 대기",     dot:"#C9A227"}
   ];
-  var team = load(K_TEAM, {bboguli:"command", ttokttok:"command", altturi:"work", yeohaengi:"lounge"});
+  var team = load(K_TEAM, {bboguli:"command", mongi:"command", partnerS:"pending", familyF:"lounge"});
   var STATS = {
     bboguli:[["40개","맡긴 자동 알림"],["2건","진행 중"],["매일","아침·밤 점검"]],
-    ttokttok:[["3종","관심 종목"],["분할","매수 원칙"],["월 1회","적립 점검"]],
-    altturi:[["6종","가격 알림"],["매일","설문 응모"],["정리","미작성 리뷰"]],
-    yeohaengi:[["5건","예약 확정"],["3건","남은 준비"],["2편","블로그 초안"]]
+    mongi:[["검색","비교·정리"],["요약","핵심만"],["한도","절약형"]],
+    partnerS:[["대기","연결 전"],["체험단","할인·트렌드"],["보조","리서치 2"]],
+    familyF:[["백업","대기 중"],["추가","리서치"],["라운지","상주"]]
   };
   function renderTeam(){
     document.getElementById("teamList").innerHTML = ORDER.map(function(id){
@@ -627,6 +643,7 @@
       var stats=(STATS[id]||[]).map(function(p){ return '<div class="stat"><b>'+p[0]+'</b><span>'+p[1]+'</span></div>'; }).join("");
       return '<div class="member"><div class="head"><div class="av lg" style="background:'+a.bg+';color:'+a.fg+'">'+a.emoji+'</div>'+
         '<div style="flex:1;min-width:0"><h3>'+esc(a.name)+'</h3><div class="role">'+esc(a.role)+' · '+esc(a.scope)+'</div></div></div>'+
+        '<p class="duty">'+esc(a.duty)+'</p>'+
         '<div class="stats">'+stats+'</div>'+
         '<button class="status-btn" data-team="'+id+'" style="color:#7C421B"><span class="dot" style="background:'+st.dot+'"></span>'+st.label+' <span style="color:#B8A28E;font-weight:600;font-size:11px">· 눌러서 변경</span></button>'+
         '</div>';
