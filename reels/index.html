@@ -2107,7 +2107,11 @@ window.BUILTIN_FONTS = [
   const ASPECTS = { '9:16': { w: 1080, h: 1920 }, '16:9': { w: 1920, h: 1080 } };
   const aspectOf = (v) => (v === '16:9' ? '16:9' : '9:16');
   let RW = ASPECTS['9:16'].w, RH = ASPECTS['9:16'].h;
-  const rt = () => RW / 1080;              // 9:16 기준 대비 배율 (16:9면 1.78)
+  const rt = () => RW / 1080;              // 9:16 기준 대비 폭 배율 (16:9면 1.78) — 가로 위치용
+  /* 글자·스티커·테두리 같은 크기는 높이 기준으로 환산한다 — 1920 → 1080이면 ×0.5625.
+     16:9에서도 요소가 차지하던 세로 비중이 그대로라 제목·배지·자막이 서로 겹치지 않는다. */
+  const rz = () => RH / 1920;              // 9:16 기준 대비 높이 배율 (16:9면 0.5625)
+  const r2 = (v) => Math.round(nm(v, 0) * 100) / 100;   // px 값은 소수 둘째 자리까지 (비율 왕복 시 오차 없이 복원)
   const PPS = 28;                      // 타임라인 1초당 픽셀
   const COLORS = ['#ffffff', '#fcffb3', '#cbffa5', '#edb5ff', '#ff3cce', '#ff9c9c', '#7bdee2', '#000000'];
   const BUILTINS = [
@@ -2140,8 +2144,8 @@ window.BUILTIN_FONTS = [
   };
 
   function defDesign() {
-    /* px 값은 9:16(1080폭) 기준 — 16:9(1920폭)에서는 같은 비율로 키운다 */
-    const k = (v) => Math.round(v * rt());
+    /* px 값은 9:16(1080×1920) 기준 — 다른 비율에서는 높이 비율로 환산한다 (16:9 높이 1080 = ×0.5625) */
+    const k = (v) => r2(v * rz());
     return {
       title: {
         font: '한겨레결체', weight: 800, color: '#fcffb3', spacing: 0, skew: 0, lineHeight: 1.24,
@@ -2168,12 +2172,12 @@ window.BUILTIN_FONTS = [
   }
 
   function defSeg() {
-    const ky = RH / 1920;
+    const ky = RH / 1920;                  /* 높이 기준 — 크기·세로 위치 */
     return {
       id: 's_' + uid(), start: 0, end: 3,
-      title: { text: '돈키호테 쇼핑리스트 2탄', size: Math.round(78 * rt()), x: 0, y: Math.round(300 * ky) },
-      badge: { text: '이번엔 일본 약국템만 모았어', size: Math.round(40 * rt()), x: 0, y: Math.round(410 * ky) },
-      subtitle: { text: '일본 합리적인 쇼핑리스트', size: Math.round(46 * rt()), x: 0, y: Math.round(1620 * ky) }
+      title: { text: '돈키호테 쇼핑리스트 2탄', size: r2(78 * ky), x: 0, y: r2(300 * ky) },
+      badge: { text: '이번엔 일본 약국템만 모았어', size: r2(40 * ky), x: 0, y: r2(410 * ky) },
+      subtitle: { text: '일본 합리적인 쇼핑리스트', size: r2(46 * ky), x: 0, y: r2(1620 * ky) }
     };
   }
 
@@ -2181,9 +2185,9 @@ window.BUILTIN_FONTS = [
     return { v: 6, exportWidth: RW >= 1920 ? 1920 : 1080, aspect: '9:16', fit: 'cover', clips: [], bgm: null, stickers: [], blurs: [], sfx: [], voices: [], design: defDesign(), segments: [defSeg()], activeTarget: 'title' };
   }
 
-  /* 글자·스티커·모자이크의 최대 크기 — 가로 폭이 크면 같이 늘린다 */
-  const maxTextSize = () => Math.round(220 * rt());
-  const maxStickerSize = () => Math.round(1400 * rt());
+  /* 글자·스티커의 최대 크기 — 높이 기준으로 환산한다 (9:16 220px = 16:9 124px) */
+  const maxTextSize = () => Math.round(220 * rz());
+  const maxStickerSize = () => Math.round(1400 * rz());
   const maxXoff = () => Math.round(RW / 2 - 20);
 
   /* ---------------- 화면 비율 (9:16 세로 ↔ 16:9 가로) ---------------- */
@@ -2207,26 +2211,31 @@ window.BUILTIN_FONTS = [
   }
 
   /* 자막·스티커·모자이크와 글자 디자인(테두리·그림자·박스 여백)의 px 값을 새 비율에 맞게 옮긴다.
-     x·y는 각각 가로·세로 비율로, 크기(글자·스티커·테두리)는 가로 비율로 — 화면에서 차지하던 비중이 유지된다 */
+     가로 위치(x)는 폭 비율로 — 넓어진 화면에서도 가운데·가장자리 자리를 그대로 지킨다.
+     세로 위치(y)와 크기(글자·스티커·테두리·그림자·박스 여백)는 높이 비율로 환산한다(높이 기준 자동 축소).
+     9:16(높이 1920) → 16:9(높이 1080)이면 ×0.5625 — 요소가 차지하던 세로 비중이 그대로라
+     제목·배지·자막이 서로 겹치지 않고, 되돌릴 때(×1.7778)는 원래 크기·위치로 복원된다. */
   function remapLayout(prevSize, nextSize) {
     const sx = nextSize.w / prevSize.w;
     const sy = nextSize.h / prevSize.h;
-    const sz = sx;
-    const tx = (v) => Math.round(nm(v, 0) * sx);
-    const ty = (v) => Math.round(nm(v, 0) * sy);
+    const sz = sy;                                  /* 크기는 높이 기준 */
+    const maxText = r2(220 * nextSize.h / 1920);    /* 높이 기준 최대 크기 (maxTextSize와 같은 값) */
+    const maxSticker = r2(1400 * nextSize.h / 1920);
+    const tx = (v) => r2(nm(v, 0) * sx);
+    const ty = (v) => r2(nm(v, 0) * sy);
     state.segments.forEach((s) => {
       ['title', 'badge', 'subtitle'].forEach((k) => {
         const el = s[k];
         if (!el) return;
         el.x = clamp(tx(el.x), -Math.round(nextSize.w / 2 - 20), Math.round(nextSize.w / 2 - 20));
         el.y = clamp(ty(el.y), 0, nextSize.h);
-        el.size = clamp(Math.round(nm(el.size, 48) * sz), 8, Math.round(220 * nextSize.w / 1080));
+        el.size = clamp(r2(nm(el.size, 48) * sz), 1, maxText);
       });
     });
     (state.stickers || []).forEach((st) => {
       st.x = clamp(tx(st.x), -100, nextSize.w + 100);
       st.y = clamp(ty(st.y), -100, nextSize.h + 100);
-      st.size = clamp(Math.round(nm(st.size, 300) * sz), 40, Math.round(1400 * nextSize.w / 1080));
+      st.size = clamp(r2(nm(st.size, 300) * sz), r2(40 * sz), maxSticker);
     });
     (state.blurs || []).forEach((b) => {
       b.x = clamp(tx(b.x), 0, nextSize.w);
@@ -2238,18 +2247,18 @@ window.BUILTIN_FONTS = [
     ['title', 'badge', 'subtitle'].forEach((k) => {
       const ds = d[k];
       if (!ds) return;
-      if (ds.stroke1) ds.stroke1.width = clamp(Math.round(nm(ds.stroke1.width, 0) * sz), 0, 60);
-      if (ds.stroke2) ds.stroke2.width = clamp(Math.round(nm(ds.stroke2.width, 0) * sz), 0, 30);
+      if (ds.stroke1) ds.stroke1.width = clamp(r2(nm(ds.stroke1.width, 0) * sz), 0, r2(60 * sz));
+      if (ds.stroke2) ds.stroke2.width = clamp(r2(nm(ds.stroke2.width, 0) * sz), 0, r2(30 * sz));
       if (ds.shadow) {
-        ds.shadow.dx = clamp(Math.round(nm(ds.shadow.dx, 0) * sz), -60, 60);
-        ds.shadow.dy = clamp(Math.round(nm(ds.shadow.dy, 0) * sz), -60, 60);
-        ds.shadow.blur = clamp(Math.round(nm(ds.shadow.blur, 0) * sz), 0, 60);
+        ds.shadow.dx = clamp(r2(nm(ds.shadow.dx, 0) * sz), -r2(60 * sz), r2(60 * sz));
+        ds.shadow.dy = clamp(r2(nm(ds.shadow.dy, 0) * sz), -r2(60 * sz), r2(60 * sz));
+        ds.shadow.blur = clamp(r2(nm(ds.shadow.blur, 0) * sz), 0, r2(60 * sz));
       }
       if (ds.box) {
-        ds.box.padX = clamp(Math.round(nm(ds.box.padX, 0) * sz), 0, 160);
-        ds.box.padY = clamp(Math.round(nm(ds.box.padY, 0) * sz), 0, 120);
+        ds.box.padX = clamp(r2(nm(ds.box.padX, 0) * sz), 0, r2(160 * sz));
+        ds.box.padY = clamp(r2(nm(ds.box.padY, 0) * sz), 0, r2(120 * sz));
       }
-      ds.spacing = clamp(Math.round(nm(ds.spacing, 0) * sz), -8, 30);
+      ds.spacing = clamp(r2(nm(ds.spacing, 0) * sz), -8, 30);
     });
   }
 
@@ -2793,7 +2802,7 @@ window.BUILTIN_FONTS = [
     const T = total();
     const start = clamp(currentTime, 0, Math.max(0, T - 0.2));
     const end = T > start + 0.3 ? T : start + 3;
-    const st = { id: 'st_' + uid(), mediaId, name: name || '스티커', x: Math.round(RW / 2), y: Math.round(RH * 0.448), size: Math.round(320 * rt()), rotation: 0, opacity: 100, start, end, trimStart: 0 };
+    const st = { id: 'st_' + uid(), mediaId, name: name || '스티커', x: Math.round(RW / 2), y: Math.round(RH * 0.448), size: r2(320 * rz()), rotation: 0, opacity: 100, start, end, trimStart: 0 };
     state.stickers.push(st);
     sel = { kind: 'sticker', id: st.id };
     refreshStickers(); refreshTimeline(); save(); draw();
@@ -2813,7 +2822,7 @@ window.BUILTIN_FONTS = [
         MEDIA.set(id, item);
         const st = addSticker(id, (f.name || 'PIP').replace(/\.[^.]+$/, ''));
         st.mediaKind = kind;
-        st.size = kind === 'video' ? Math.round(420 * rt()) : Math.round(360 * rt());
+        st.size = kind === 'video' ? r2(420 * rz()) : r2(360 * rz());
         st.end = Math.min(total() || 3, nm(st.start, 0) + (kind === 'video' ? Math.min(6, item.duration || 3) : 3));
         if (st.end <= st.start + 0.2) st.end = st.start + 1;
         saveMediaLater(id, item.blob || f, f);
@@ -4104,7 +4113,7 @@ window.BUILTIN_FONTS = [
     const p = PRESETS.find((x) => x.id === id);
     if (!p) return;
     const merged = deepMerge(state.design[state.activeTarget], p.style(state.activeTarget));
-    state.design[state.activeTarget] = scaleDesignPx(merged, rt());
+    state.design[state.activeTarget] = scaleDesignPx(merged, rz());
     ensureFont(state.design[state.activeTarget].font, state.design[state.activeTarget].weight);
     refreshDesignUI(); refreshFontUI(); save(); draw();
     document.querySelectorAll('#presetRow .preset').forEach((b) => b.classList.toggle('on', b.dataset.preset === id));
@@ -4126,23 +4135,24 @@ window.BUILTIN_FONTS = [
     return { design: JSON.parse(JSON.stringify(state.design)), sizes, aspect: state.aspect };
   }
 
-  /* 템플릿을 다른 비율(9:16↔16:9)에서 불러올 때 px 값을 지금 화면에 맞게 환산 */
+  /* 템플릿을 다른 비율(9:16↔16:9)에서 불러올 때 px 값을 지금 화면에 맞게 환산
+     — 크기는 높이 비율(ky), 가로 위치는 폭 비율(kx), 세로 위치는 높이 비율 */
   function applyStyleObject(design, sizes, fromAspect) {
     const src = ASPECTS[aspectOf(fromAspect)];
     const kx = RW / src.w, ky = RH / src.h;
     if (design) {
       const copy = JSON.parse(JSON.stringify(design));
-      if (Math.abs(kx - 1) > 0.001) {
-        ['title', 'badge', 'subtitle'].forEach((k) => { if (copy[k]) scaleDesignPx(copy[k], kx); });
+      if (Math.abs(ky - 1) > 0.001) {
+        ['title', 'badge', 'subtitle'].forEach((k) => { if (copy[k]) scaleDesignPx(copy[k], ky); });
       }
       state.design = deepMerge(defDesign(), copy);
     }
     if (sizes) {
       state.segments.forEach((s) => ['title', 'badge', 'subtitle'].forEach((k) => {
         const v = sizes[k]; if (!v) return;
-        s[k].size = clamp(Math.round(nm(v.size, s[k].size) * kx), 8, maxTextSize());
+        s[k].size = clamp(r2(nm(v.size, s[k].size) * ky), 1, maxTextSize());
         s[k].x = clamp(Math.round(nm(v.x, 0) * kx), -maxXoff(), maxXoff());
-        s[k].y = clamp(Math.round(nm(v.y, s[k].y) * ky), 0, RH);
+        s[k].y = clamp(r2(nm(v.y, s[k].y) * ky), 0, RH);
       }));
     }
     ['title', 'badge', 'subtitle'].forEach((k) => ensureFont(state.design[k].font, state.design[k].weight));
@@ -4468,7 +4478,7 @@ window.BUILTIN_FONTS = [
         $('dragTag').textContent = `스티커 · Y ${st.y} · X ${st.x}`;
       } else {
         const d = Math.hypot(pt.x - st.x, pt.y - st.y);
-        st.size = Math.round(clamp(drag.osize * (d / drag.startDist), 40, 1400));
+        st.size = Math.round(clamp(drag.osize * (d / drag.startDist), 40 * rz(), maxStickerSize()));
         $('dragTag').textContent = `스티커 크기 ${st.size}px`;
         $('stSize').value = st.size; $('stSizeNum').value = st.size;
       }
@@ -4569,7 +4579,7 @@ window.BUILTIN_FONTS = [
 
   function teStep(delta) {
     if (!te) return;
-    te.size = clamp(te.size + Math.round(delta * rt()), 8, maxTextSize());
+    te.size = clamp(te.size + Math.round(delta * rz()), 8, maxTextSize());
     $('teSize').textContent = String(te.size);
     tePaint();
   }
@@ -5107,7 +5117,7 @@ window.BUILTIN_FONTS = [
     const cur = tl.find((s) => currentTime >= s.start && currentTime < s.end);
     const end = cur ? cur.end : Math.max(start + 1, T || 3);
     const b = Object.assign({
-      id: 'bl_' + uid(), shape: 'circle', mode: 'blur', x: Math.round(RW / 2), y: Math.round(RH * 0.469), w: Math.round(340 * rt()), h: Math.round(340 * rt()), blur: 18, pixel: 24,
+      id: 'bl_' + uid(), shape: 'circle', mode: 'blur', x: Math.round(RW / 2), y: Math.round(RH * 0.469), w: Math.round(340 * rz()), h: Math.round(340 * rz()), blur: 18, pixel: 24,
       start, end: Math.max(start + 0.5, end)
     }, opts || {});
     state.blurs.push(b);
@@ -5216,7 +5226,7 @@ window.BUILTIN_FONTS = [
     try { boxes = await detectFaces(cv); } catch (e) { failed = true; }
     if (!boxes.length) {
       if (failed) {
-        addBlur({ shape: 'circle', x: Math.round(RW / 2), y: Math.round(RH * 0.469), w: Math.round(430 * rt()), h: Math.round(430 * rt()) });
+        addBlur({ shape: 'circle', x: Math.round(RW / 2), y: Math.round(RH * 0.469), w: Math.round(430 * rz()), h: Math.round(430 * rz()) });
         toast('자동 인물 감지를 불러오지 못해 가운데에 모자이크 1개를 넣었어요 · 끌어서 맞춰 주세요', 5200);
       } else {
         toast('이 장면에서 얼굴을 찾지 못했어요. [+ 모자이크]로 직접 씌워 주세요', 4200);
@@ -5316,7 +5326,12 @@ window.BUILTIN_FONTS = [
     await ensureSfxBuffers();
     try { await preloadVoices(); } catch (e) {}
     const mime = pickMime();
-    const W = Number(state.exportWidth) || (state.aspect === '16:9' ? 1920 : 1080);
+    /* 내보내기 해상도는 지금 화면 비율에 맞는 값만 쓴다 — 16:9는 1920×1080 / 1280×720,
+       9:16은 1080×1920 / 720×1280. 저장된 값이 비율과 어긋나 있으면(예: 16:9에 1080) 바로잡는다. */
+    const wideExp = state.aspect === '16:9';
+    const okW = wideExp ? [1920, 1280] : [1080, 720];
+    let W = Number(state.exportWidth);
+    if (okW.indexOf(W) < 0) { W = okW[0]; state.exportWidth = W; try { refreshResOptions(); } catch (e) {} }
     const H = Math.max(2, Math.round(W * RH / RW));   /* 현재 비율 그대로 (9:16 → 1080×1920 · 16:9 → 1920×1080) */
     exporting = true; exportCancel = false;
     $('exportModal').hidden = false;
