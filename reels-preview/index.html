@@ -660,12 +660,11 @@ input[type=range].range-sm{height:26px}
 }
 
 /* ================= 화면 비율 전환 (9:16 세로 ↔ 16:9 가로) ================= */
-/* 캔버스 바로 위 한 줄: [화면 비율] 세로 9:16 | 가로 16:9  ...  채우기 | 맞추기  1080×1920 */
+/* 캔버스 바로 위 한 줄: 세로 9:16 | 가로 16:9  ...  채우기 | 맞추기  1080×1920 */
 .ratio-bar{display:flex;align-items:center;gap:6px;margin:0 0 7px;flex-wrap:wrap;min-width:0;
   background:var(--paper);border:1.5px solid var(--line);border-radius:13px;padding:4px 6px;
   box-shadow:0 1px 0 rgba(107,68,35,.04),0 3px 10px rgba(107,68,35,.05)}
 .ratio-seg{display:flex;align-items:center;gap:3px;flex:0 0 auto;min-width:0}
-.ratio-seg .ratio-label{font-size:10px;font-weight:900;color:#B7A288;letter-spacing:-.03em;padding:0 3px 0 2px;white-space:nowrap}
 .ratio-seg .rb{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 12px;
   border:1.5px solid transparent;background:var(--cream);border-radius:9px;font-size:11.5px;font-weight:900;color:var(--brown2);
   white-space:nowrap;letter-spacing:-.03em;line-height:1;transition:background .12s,color .12s,box-shadow .12s}
@@ -690,16 +689,12 @@ body.wide .canvas-wrap #preview{max-height:none}
   /* 폰: 한 줄에 다 들어가게 — 화면 크기 숫자는 숨기고 버튼을 크게 */
   .ratio-bar{margin:0 0 5px;gap:4px;padding:3px 4px;border-radius:11px;flex-wrap:nowrap}
   .ratio-seg{gap:2px}
-  .ratio-seg .ratio-label{font-size:9px;padding:0 1px 0 1px}
   .ratio-seg .rb{min-height:30px;padding:0 9px;font-size:11px;border-radius:8px;gap:4px}
   .ratio-seg .rb .ic.portrait{width:8px;height:13px}
   .ratio-seg .rb .ic.wide{width:15px;height:9px}
   .ratio-seg.fit .rb{min-height:27px;padding:0 7px;font-size:10px;border-radius:7px}
   .ratio-dims{display:none}
   body.wide .canvas-wrap{padding:4px}
-}
-@media (max-width:360px){
-  .ratio-seg .ratio-label{display:none}
 }
 /* 데스크톱에서 가로(16:9)일 때는 무대 칸을 넓혀 미리보기를 크게 */
 @media (min-width:881px){
@@ -745,7 +740,6 @@ body.wide .canvas-wrap #preview{max-height:none}
     <!-- 화면 비율: 9:16 세로(릴스·쇼츠) ↔ 16:9 가로(유튜브 롱폼) -->
     <div class="ratio-bar" id="ratioBar">
       <div class="ratio-seg" role="group" aria-label="화면 비율">
-        <span class="ratio-label" aria-hidden="true">화면 비율</span>
         <button type="button" class="rb on" data-ratio="9:16" aria-pressed="true" title="9:16 세로 — 릴스·쇼츠">
           <i class="ic portrait" aria-hidden="true"></i><span>세로 9:16</span></button>
         <button type="button" class="rb" data-ratio="16:9" aria-pressed="false" title="16:9 가로 — 유튜브 롱폼">
@@ -755,7 +749,7 @@ body.wide .canvas-wrap #preview{max-height:none}
         <button type="button" class="rb on" data-fit="cover" aria-pressed="true" title="영상으로 화면을 꽉 채우기(잘림)">채우기</button>
         <button type="button" class="rb" data-fit="contain" aria-pressed="false" title="영상이 잘리지 않게 맞추기(여백은 검정)">맞추기</button>
       </div>
-      <span class="ratio-dims" id="ratioDims">9:16 세로 · 1080×1920</span>
+      <span class="ratio-dims" id="ratioDims">9:16 · 1080×1920</span>
     </div>
 
     <div class="canvas-wrap" id="canvasWrap">
@@ -2290,7 +2284,7 @@ window.BUILTIN_FONTS = [
       b.setAttribute('aria-pressed', String(on));
     });
     const dims = $('ratioDims');
-    if (dims) dims.textContent = (wide ? '16:9 가로 · ' : '9:16 세로 · ') + RW + '×' + RH;
+    if (dims) dims.textContent = (wide ? '16:9 · ' : '9:16 · ') + RW + '×' + RH;
   }
 
   /* 해상도 선택 목록도 비율에 맞춰 (세로 1080×1920 / 720×1280 · 가로 1920×1080 / 1280×720) */
