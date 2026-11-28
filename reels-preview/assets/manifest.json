@@ -1,0 +1,188 @@
+{
+ "fonts": [
+  {
+   "family": "한겨레결체",
+   "weight": "100 900",
+   "file": "assets/fonts/hangyeore-gyeol-100-900.woff2",
+   "bytes": 100484
+  },
+  {
+   "family": "김씨 김정대2벌체",
+   "weight": "100 900",
+   "file": "assets/fonts/kimssi-jeongdae2-100-900.woff2",
+   "bytes": 18068
+  },
+  {
+   "family": "ELAND 초이스 M",
+   "weight": "100 900",
+   "file": "assets/fonts/eland-choice-m-100-900.woff2",
+   "bytes": 62168
+  },
+  {
+   "family": "페이퍼로지 8 ExtraBold",
+   "weight": "100 900",
+   "file": "assets/fonts/paperlogy-8-extrabold-100-900.woff2",
+   "bytes": 71848
+  },
+  {
+   "family": "넥슨Lv2고딕 Medium",
+   "weight": "100 900",
+   "file": "assets/fonts/nexon-lv2-gothic-medium-100-900.woff2",
+   "bytes": 72988
+  },
+  {
+   "family": "온글잎 의청수 다경체",
+   "weight": "100 900",
+   "file": "assets/fonts/ongleip-uicheongsu-100-900.woff2",
+   "bytes": 295556
+  },
+  {
+   "family": "은 디나루",
+   "weight": "100 300",
+   "file": "assets/fonts/eun-dinaru-100-300.woff2",
+   "bytes": 74272
+  },
+  {
+   "family": "은 디나루",
+   "weight": "400 500",
+   "file": "assets/fonts/eun-dinaru-400-500.woff2",
+   "bytes": 71996
+  },
+  {
+   "family": "은 디나루",
+   "weight": "600 900",
+   "file": "assets/fonts/eun-dinaru-600-900.woff2",
+   "bytes": 70764
+  },
+  {
+   "family": "대구북성로",
+   "weight": "100 500",
+   "file": "assets/fonts/daegu-bukseongro-100-500.woff2",
+   "bytes": 57964
+  },
+  {
+   "family": "대구북성로",
+   "weight": "600 900",
+   "file": "assets/fonts/daegu-bukseongro-600-900.woff2",
+   "bytes": 52156
+  },
+  {
+   "family": "속초바다 바탕",
+   "weight": "100 900",
+   "file": "assets/fonts/sokcho-bada-batang-100-900.woff2",
+   "bytes": 90620
+  },
+  {
+   "family": "느좋체 R",
+   "weight": "100 900",
+   "file": "assets/fonts/neujot-r-100-900.woff2",
+   "bytes": 108976
+  },
+  {
+   "family": "느좋체 B",
+   "weight": "100 900",
+   "file": "assets/fonts/neujot-b-100-900.woff2",
+   "bytes": 109720
+  },
+  {
+   "family": "Pretendard",
+   "weight": "100 500",
+   "file": "assets/fonts/pretendard-100-500.woff2",
+   "bytes": 107752
+  },
+  {
+   "family": "Pretendard",
+   "weight": "600",
+   "file": "assets/fonts/pretendard-600.woff2",
+   "bytes": 110424
+  },
+  {
+   "family": "Pretendard",
+   "weight": "700",
+   "file": "assets/fonts/pretendard-700.woff2",
+   "bytes": 110200
+  },
+  {
+   "family": "Pretendard",
+   "weight": "800 900",
+   "file": "assets/fonts/pretendard-800-900.woff2",
+   "bytes": 112096
+  },
+  {
+   "family": "감다살체",
+   "weight": "100 900",
+   "file": "assets/fonts/gamdasal-100-900.woff2",
+   "bytes": 107012
+  },
+  {
+   "family": "이서윤체",
+   "weight": "100 900",
+   "file": "assets/fonts/iseoyun-100-900.woff2",
+   "bytes": 145572
+  }
+ ],
+ "audio": [
+  {
+   "id": "sfx_pop",
+   "file": "assets/audio/sfx-pop.wav",
+   "bytes": 22976
+  },
+  {
+   "id": "sfx_whoosh",
+   "file": "assets/audio/sfx-whoosh.wav",
+   "bytes": 45908
+  },
+  {
+   "id": "sfx_dingdong",
+   "file": "assets/audio/sfx-dingdong.wav",
+   "bytes": 88244
+  },
+  {
+   "id": "sfx_tada",
+   "file": "assets/audio/sfx-tada.wav",
+   "bytes": 83834
+  },
+  {
+   "id": "sfx_beep",
+   "file": "assets/audio/sfx-beep.wav",
+   "bytes": 14156
+  },
+  {
+   "id": "sfx_dun",
+   "file": "assets/audio/sfx-dun.wav",
+   "bytes": 101472
+  },
+  {
+   "id": "sfx_tick",
+   "file": "assets/audio/sfx-tick.wav",
+   "bytes": 5336
+  },
+  {
+   "id": "sfx_thump",
+   "file": "assets/audio/sfx-thump.wav",
+   "bytes": 48554
+  }
+ ],
+ "img": [
+  {
+   "file": "assets/img/bam.png",
+   "bytes": 50068
+  },
+  {
+   "file": "assets/img/bi-star.png",
+   "bytes": 22643
+  },
+  {
+   "file": "assets/img/bi-heart.png",
+   "bytes": 25371
+  },
+  {
+   "file": "assets/img/bi-sparkle.png",
+   "bytes": 22851
+  },
+  {
+   "file": "assets/img/bi-bubble.png",
+   "bytes": 13387
+  }
+ ]
+}
