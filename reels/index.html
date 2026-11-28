@@ -2182,7 +2182,7 @@ window.BUILTIN_FONTS = [
   }
 
   function defState() {
-    return { v: 6, exportWidth: RW >= 1920 ? 1920 : 1080, aspect: '9:16', fit: 'cover', clips: [], bgm: null, stickers: [], blurs: [], sfx: [], voices: [], design: defDesign(), segments: [defSeg()], activeTarget: 'title' };
+    return { v: 7, exportWidth: RW >= 1920 ? 1920 : 1080, aspect: '9:16', fit: 'cover', clips: [], bgm: null, stickers: [], blurs: [], sfx: [], voices: [], design: defDesign(), segments: [defSeg()], activeTarget: 'title' };
   }
 
   /* 글자·스티커의 최대 크기 — 높이 기준으로 환산한다 (9:16 220px = 16:9 124px) */
@@ -2262,7 +2262,39 @@ window.BUILTIN_FONTS = [
     });
   }
 
-  /* 9:16 기준으로 적힌 px 값(프리셋 등)을 현재 가로 폭에 맞춰 키우거나 줄인다 */
+  /* v7 이전 저장본은 16:9에서 글자·스티커·테두리 크기를 폭 기준(×1.7778)으로 키워 저장했다.
+     높이 기준 값으로 한 번 되돌린다 (k = 1080/1920 = 0.5625). 9:16 저장본은 원래 값이라 그대로 둔다 */
+  function normalizeLegacyWide(k) {
+    state.segments.forEach((s) => {
+      ['title', 'badge', 'subtitle'].forEach((key) => {
+        const el = s[key];
+        if (!el) return;
+        el.size = clamp(r2(nm(el.size, 48) * k), 1, maxTextSize());
+      });
+    });
+    (state.stickers || []).forEach((st) => {
+      st.size = clamp(r2(nm(st.size, 300) * k), 1, maxStickerSize());
+    });
+    const d = state.design || {};
+    ['title', 'badge', 'subtitle'].forEach((key) => {
+      const ds = d[key];
+      if (!ds) return;
+      if (ds.stroke1) ds.stroke1.width = clamp(r2(nm(ds.stroke1.width, 0) * k), 0, 60);
+      if (ds.stroke2) ds.stroke2.width = clamp(r2(nm(ds.stroke2.width, 0) * k), 0, 30);
+      if (ds.shadow) {
+        ds.shadow.dx = clamp(r2(nm(ds.shadow.dx, 0) * k), -60, 60);
+        ds.shadow.dy = clamp(r2(nm(ds.shadow.dy, 0) * k), -60, 60);
+        ds.shadow.blur = clamp(r2(nm(ds.shadow.blur, 0) * k), 0, 60);
+      }
+      if (ds.box) {
+        ds.box.padX = clamp(r2(nm(ds.box.padX, 0) * k), 0, 160);
+        ds.box.padY = clamp(r2(nm(ds.box.padY, 0) * k), 0, 120);
+      }
+    });
+    state.v = 7;
+  }
+
+  /* 9:16 기준으로 적힌 px 값(프리셋 등)을 현재 화면 크기에 맞춰 키우거나 줄인다 */
   function scaleDesignPx(ds, k) {
     if (!ds) return ds;
     const m = (v, max) => clamp(Math.round(nm(v, 0) * k), 0, max);
@@ -2429,8 +2461,11 @@ window.BUILTIN_FONTS = [
         } catch (e) {}
       }
       if (!saved) return;
+      const savedV = nm(saved.v, 0);
       state = deepMerge(defState(), saved);
       applyAspect(state.aspect, { remap: false });
+      /* v7 이전에 16:9로 저장한 프로젝트는 글자·스티커가 폭 기준으로 부풀어 있다 — 높이 기준으로 되돌린다 */
+      if (savedV < 7 && aspectOf(state.aspect) === '16:9') normalizeLegacyWide(ASPECTS['16:9'].h / ASPECTS['9:16'].h);
       if (!Array.isArray(state.segments) || !state.segments.length) state.segments = [defSeg()];
       state.segments.forEach((s) => {
         ['title', 'badge', 'subtitle'].forEach((k) => { s[k] = Object.assign({ text: '', size: 48, x: 0, y: 800 }, s[k] || {}); });
@@ -5568,6 +5603,7 @@ window.BUILTIN_FONTS = [
         if (!data || !data.state) throw new Error('bad');
         state = deepMerge(defState(), data.state);
         applyAspect(state.aspect, { remap: false });   /* 백업에 담긴 화면 비율·맞춤도 함께 복원 */
+        if (nm(data.state.v, 0) < 7 && aspectOf(state.aspect) === '16:9') normalizeLegacyWide(ASPECTS['16:9'].h / ASPECTS['9:16'].h);
         if (!Array.isArray(state.segments) || !state.segments.length) state.segments = [defSeg()];
         state.sfx = (state.sfx || []).map((s) => Object.assign({ kind: 'builtin', ref: 'sfx_pop', name: '효과음', start: 0, volume: 80, duration: 0.4 }, s));
         if (Array.isArray(data.media)) {
